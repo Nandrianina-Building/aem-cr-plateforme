@@ -1,20 +1,23 @@
 from urllib import request
 import uuid
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.urls import reverse
 from cr.models import Publication, Files, Category, FileCategory
+from cr.access import can_access_file
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from .models import Inscription, Paiement, Quitus, User
+from .payments import get_payment_provider
 from accounts.models import Etudiant
 from .utils import generate_qr_code, generate_pdf
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 from .models import LigneBudget
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden
 from django.template.loader import render_to_string
 from functools import wraps
-from django.http import JsonResponse
 from django.http import FileResponse
 
 
@@ -153,10 +156,12 @@ def dashboardAesmView(request):
         try:
             context['quitus'] = inscription.paiement.quitus
         except Quitus.DoesNotExist:
-            verfification_url = f"https://nandrianina04.pythonanywhere.com/aesm/verify/{inscription.paiement.transaction_id}/"
-            
+            verfification_url = request.build_absolute_uri(
+                reverse('verify_quitus', args=[inscription.paiement.transaction_id])
+            )
+
             qr_file = generate_qr_code(verfification_url)
-            pdf_file = generate_pdf(inscription.paiement.transaction_id, qr_file, etudiant)
+            pdf_file = generate_pdf(inscription.paiement.transaction_id, qr_file, etudiant, inscription.paiement)
             quitus = Quitus.objects.create(
                 paiement=inscription.paiement,
                 qr_code=qr_file,
@@ -307,6 +312,12 @@ def liste_fichiersView(request):
         except (ValueError, TypeError):
             pass
 
+    # Ne garder que les fichiers réellement accessibles à l'utilisateur
+    # (un fichier "admin" ne doit pas apparaître dans la liste d'un
+    # simple membre actif, même si celui-ci a passé membre_actif_required).
+    accessible_ids = [f.id for f in qs if can_access_file(request, f)]
+    qs = qs.filter(id__in=accessible_ids)
+
     # ── Pagination ────────────────────────────────────────────
     paginator = Paginator(qs, 10)
 
@@ -327,63 +338,91 @@ def liste_fichiersView(request):
         'cat_id':     cat_id,
         'total':      paginator.count,
     })
+@membre_actif_required
 def dowload_fichierView(request, fichier_id):
     fichier = get_object_or_404(
         Files,
         id=fichier_id
     )
+
+    if not can_access_file(request, fichier):
+        messages.error(request, "Vous n'avez pas accès à ce fichier.")
+        return HttpResponseForbidden("Accès refusé à ce fichier.")
+
     fichier.download_count += 1
-    fichier.save()
+    fichier.save(update_fields=['download_count'])
     return FileResponse(fichier.fichier.open(), as_attachment=True)
 
 
 @login_required
 def creer_paiement(request):
 
-    etudiant = Etudiant.objects.get(
-        user=request.user
-    )
+    etudiant = Etudiant.objects.filter(user=request.user).first()
 
-    inscription = Inscription.objects.get(
-        etudiant=etudiant
-    )
+    if not etudiant:
+        messages.error(
+            request,
+            "Aucun profil étudiant associé à votre compte. "
+            "Contactez un administrateur."
+        )
+        return redirect('dashboardAesm')
+
+    inscription = Inscription.objects.filter(etudiant=etudiant).first()
+
+    if not inscription:
+        # Ne devrait pas arriver (créée à l'inscription), mais on évite
+        # un crash 500 si des données existantes en sont dépourvues.
+        inscription = Inscription.objects.create(
+            etudiant=etudiant,
+            statut='en_attente'
+        )
 
     if inscription.statut == "paye":
         return redirect('dashboardAesm')
 
     if request.method == "POST":
-        transaction_id = str(uuid.uuid4())
+        provider = get_payment_provider()
+        montant = 2000
+
+        try:
+            resultat = provider.initier_paiement(inscription, montant)
+        except NotImplementedError as exc:
+            messages.error(request, str(exc))
+            return redirect('payement_adhesion')
 
         paiement = Paiement.objects.create(
             inscription=inscription,
-            montant=2000,
-            statut='succes',
-            transaction_id=transaction_id
+            montant=montant,
+            statut=resultat.statut,
+            transaction_id=resultat.transaction_id
         )
 
-        inscription.statut = 'paye'
-        inscription.save()
+        if resultat.redirect_url:
+            # Provider externe (ex. TokiPay) : on redirige l'utilisateur
+            # vers la page de paiement du fournisseur et le quitus sera
+            # généré plus tard, à la confirmation (webhook).
+            return redirect(resultat.redirect_url)
 
-        verfification_url = (
-            f"https://nandrianina04.pythonanywhere.com/aesm/verify/{transaction_id}/"
-            
+        # Provider local (simulation) : paiement immédiatement validé.
+        inscription.statut = 'paye'
+        inscription.save(update_fields=['statut'])
+
+        verfification_url = request.build_absolute_uri(
+            reverse('verify_quitus', args=[paiement.transaction_id])
         )
 
         qr_file = generate_qr_code(verfification_url)
-        pdf_file = generate_pdf(paiement.transaction_id, qr_file, etudiant)
+        pdf_file = generate_pdf(paiement.transaction_id, qr_file, etudiant, paiement)
 
-        Quitus.objects.create(
+        quitus, _ = Quitus.objects.get_or_create(
             paiement=paiement,
-            qr_code=qr_file,
-            fichier_pdf=pdf_file
+            defaults={'qr_code': qr_file, 'fichier_pdf': pdf_file}
         )
-
-        quitus = Quitus.objects.get(paiement=paiement)
 
         return render(
             request,
             'aesm/paiement_success.html',
-            {'quitus': quitus}
+            {'quitus': quitus, 'paiement': paiement}
         )
 
     return render(request, 'aesm/paiement.html')
@@ -395,10 +434,11 @@ def simulation_success(request, transaction_id):
         Paiement,
         transaction_id=transaction_id
     )
+    quitus = Quitus.objects.filter(paiement=paiement).first()
     return render(
         request,
         'aesm/paiement_success.html',
-        {'paiement': paiement}
+        {'paiement': paiement, 'quitus': quitus}
     )
 
 

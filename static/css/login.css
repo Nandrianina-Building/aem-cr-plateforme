@@ -81,6 +81,20 @@ body {
   color: var(--text-primary);
 }
 
+/* Mobile : évite le débordement horizontal du navbar sur petits écrans
+   (le texte du lien "Retour" est masqué, seule l'icône reste visible). */
+@media (max-width: 480px) {
+  .navbar {
+    padding: 0 14px;
+  }
+  .back-link span {
+    display: none;
+  }
+  .back-link {
+    padding: 7px 10px;
+  }
+}
+
 /* Page layout */
 .page-wrap {
   flex: 1;

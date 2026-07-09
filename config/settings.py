@@ -1,22 +1,56 @@
 from pathlib import Path
 import os
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    # python-dotenv est optionnel : en production les variables d'env
+    # sont généralement injectées directement par la plateforme d'hébergement.
+    pass
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def env_bool(name, default=False):
+    return os.environ.get(name, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def env_list(name, default=''):
+    raw = os.environ.get(name, default)
+    return [item.strip() for item in raw.split(',') if item.strip()]
 
 
 # =========================
 # SECURITY
 # =========================
 
-SECRET_KEY = 'django-insecure-CHANGE-ME'
+# En local, une clé de secours est fournie pour que le projet démarre
+# sans configuration supplémentaire. En production, DJANGO_SECRET_KEY
+# DOIT être défini via une variable d'environnement (voir .env.example).
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-local-dev-only-change-me'
+)
 
-DEBUG = False
+DEBUG = env_bool('DJANGO_DEBUG', default=True)
 
-ALLOWED_HOSTS = [
-    'Nandrianina04.pythonanywhere.com',
-    'localhost',
-    '127.0.0.1'
-]
+ALLOWED_HOSTS = env_list(
+    'DJANGO_ALLOWED_HOSTS',
+    'localhost,127.0.0.1,nandrianina04.pythonanywhere.com'
+)
+
+CSRF_TRUSTED_ORIGINS = env_list(
+    'DJANGO_CSRF_TRUSTED_ORIGINS',
+    'https://nandrianina04.pythonanywhere.com'
+)
+
+# Les cookies/redirections HTTPS ne doivent être forcés qu'en production
+# (sinon impossible de tester en local via http://127.0.0.1:8000).
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', default=not DEBUG)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # =========================
@@ -66,13 +100,7 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware',
 ]
 
-CSRF_COOKIE_SECURE = True
-SESSION_COOKIE_SECURE = True
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT = True
-CSRF_TRUSTED_ORIGINS = [
-    'https://nandrianina04.pythonanywhere.com'
-]
+
 # =========================
 # AUTH
 # =========================
@@ -103,31 +131,41 @@ ACCOUNT_FORMS = {
     'signup': 'accounts.forms.CustomSignUpForm'
 }
 
-ALLOWED_HOSTS = [
-    'Nandrianina04.pythonanywhere.com',
-    'localhost',
-    '127.0.0.1'
-]
 
-CSRF_TRUSTED_ORIGINS = [
-    'https://Nandrianina04.pythonanywhere.com'
-]
-
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 # =========================
-# EMAIL (PRODUCTION SMTP)
+# EMAIL
 # =========================
+# En local (DEBUG=True) les emails sont simplement affichés dans la
+# console au lieu d'être réellement envoyés : aucune vraie configuration
+# SMTP n'est nécessaire pour développer/tester.
+# En production, définissez les variables EMAIL_HOST_USER /
+# EMAIL_HOST_PASSWORD dans l'environnement (jamais dans le code).
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+if DEBUG and not os.environ.get('EMAIL_HOST_USER'):
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', default=True)
 
-EMAIL_HOST_USER = 'rnandrianina11@gmail.com'
-EMAIL_HOST_PASSWORD = 'widjjpepfmcgxchv'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'noreply@aesm.local'
+
+
+# =========================
+# PAIEMENT
+# =========================
+# 'simulation' = paiement instantanément validé, sans passerelle réelle
+# (comportement actuel, utilisé pour le développement local).
+# 'tokipay'    = intégration future avec l'API TokiPay (voir aesm/payments.py).
+PAYMENT_PROVIDER = os.environ.get('PAYMENT_PROVIDER', 'simulation')
+
+TOKIPAY_API_KEY = os.environ.get('TOKIPAY_API_KEY', '')
+TOKIPAY_BASE_URL = os.environ.get('TOKIPAY_BASE_URL', 'https://tokipay.app')
 
 
 # =========================
