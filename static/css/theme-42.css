@@ -1,0 +1,134 @@
+/* ==========================================================================
+   THEME "42" — habillage visuel global inspiré de l'identité 42 Antananarivo
+   (noir/blanc, typographie géométrique en majuscules, contraste fort,
+   coins nets). Ce fichier est chargé EN DERNIER sur chaque page (via
+   includes/favicon.html) et surcharge volontairement les variables CSS
+   déjà en place dans chaque feuille de style existante, sans toucher à
+   leur structure. Cela permet un reskin cohérent de tout le site à
+   partir d'un seul fichier.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+  /* Fond de page : noir profond (au lieu du gris clair d'origine).
+     Les cartes/blocs restent blancs (--white, --card-bg inchangés)
+     pour garantir une lisibilité parfaite du texte existant : on obtient
+     ainsi des blocs blancs nets qui flottent sur un fond noir, plutôt
+     qu'un simple dégradé bleu "SaaS". */
+  --bg: #050505 !important;
+
+  /* Coins nets, plus proches de l'identité 42 que des cartes très arrondies. */
+  --radius: 6px !important;
+  --radius-sm: 4px !important;
+
+  /* Typographie : titres en Space Grotesk (géométrique, gras). */
+  --font-head: 'Space Grotesk', sans-serif !important;
+
+  /* Palette "marque" (AESM/CR) ramenée à une échelle de gris/noir
+     monochrome — ces jetons restent utilisés à la fois comme couleur de
+     texte (sur fond blanc) et comme fond de dégradés (avec texte blanc
+     par-dessus), donc on les garde volontairement sombres pour rester
+     lisibles dans les deux cas. */
+  --blue-dark: #000000 !important;
+  --blue-mid: #1a1a1a !important;
+  --blue-light: #333333 !important;
+  --accent: #1a1a1a !important;
+
+  --cr-dark: #000000 !important;
+  --cr-mid: #1a1a1a !important;
+  --cr-light: #333333 !important;
+  --cr-accent: #1a1a1a !important;
+
+  --purple: #000000 !important;
+  --purple-light: #262626 !important;
+}
+
+html, body {
+  background: #050505;
+}
+
+/* Barre de défilement sombre, cohérente avec le reste. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #050505; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #4d4d4d; }
+
+/* Focus clavier visible sur fond noir (accessibilité). */
+a:focus-visible, button:focus-visible, input:focus-visible,
+textarea:focus-visible, select:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px;
+}
+
+/* ── Typographie : titres en majuscules, gras, espacés ────────────── */
+h1, h2, h3,
+.page-title, .section-title, .hero-title, .card-title,
+.aesm-footer-col-title {
+  font-family: 'Space Grotesk', sans-serif !important;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-weight: 700 !important;
+}
+
+/* ── Barre de navigation : noire, texte blanc (chrome "42") ───────── */
+.navbar {
+  background: #000000 !important;
+  border-bottom: 1px solid #262626 !important;
+}
+.navbar .brand,
+.navbar .back-link,
+.navbar .nav-links a,
+.navbar a {
+  color: #ffffff !important;
+}
+.navbar .back-link:hover,
+.navbar .nav-links a:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+.brand-icon {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-radius: 5px !important;
+  font-weight: 700 !important;
+}
+
+/* ── Menu mobile (hamburger) : même traitement noir ─────────────── */
+.mobile-menu {
+  background: #000000 !important;
+  border-color: #262626 !important;
+}
+.mobile-menu a { color: #ffffff !important; }
+.hamburger span { background: #ffffff !important; }
+
+/* ── Boutons : coins nets, libellés en majuscules, plus "geométriques" */
+[class*="btn"] {
+  border-radius: 4px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700 !important;
+}
+
+/* ── Footer : dégradés ramenés au monochrome ───────────────────────── */
+.aesm-footer-logo-icon {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-radius: 5px !important;
+}
+.aesm-social-btn:hover {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #000000 !important;
+}
+.aesm-footer-cta {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+.aesm-footer-cta:hover {
+  background: #e5e5e5 !important;
+  box-shadow: none !important;
+}
+.aesm-footer-links li a:hover i {
+  color: #ffffff !important;
+}
