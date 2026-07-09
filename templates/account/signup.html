@@ -8,6 +8,10 @@
     <title>Inscription — AESM</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
     <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap"
       rel="stylesheet"
@@ -88,8 +92,8 @@
               <label>Matricule unique <span>*</span></label>
               <div class="hint">
                 <i class="fa fa-circle-info"></i>
-                Vous avez déjà votre matricule chez l'association, veuillez le
-                saisir ici. <a href="">Contactez nous </a> si votre mataricule a de probleme
+                <span>Vous avez déjà votre matricule chez l'association, veuillez le
+                saisir ici. <a href="">Contactez nous </a> si votre mataricule a de probleme</span>
               </div>
               <div class="input-wrap">
                 <i class="fa fa-id-card"></i>
@@ -145,8 +149,8 @@
                 {% endif %}
               </div>
             </div>
-            
-    
+
+
 
             <button type="button" class="btn-submit" id="openModal">
               <i class="fa fa-user-plus"></i> S'inscrire
@@ -180,14 +184,14 @@
                 </div>
               </div>
             </div>
-            
+
           </form>
         </div>
 
         <div class="auth-foot">
           Vous avez déjà un compte ?
           <a href="{% url 'account_login' %}">Se connecter</a>
-          
+
         </div>
       </div>
     </div>

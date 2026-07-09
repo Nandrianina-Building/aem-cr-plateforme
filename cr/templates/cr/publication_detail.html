@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,6 +8,10 @@
   {% include 'includes/favicon.html' %}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="{% static 'css/publication_detail_cr.css' %}">
@@ -110,7 +114,7 @@
       <!-- Footer sans j'aime -->
       <div class="article-footer">
         <div class="footer-meta">
-          
+
           {% if publication.categorie %}
           <span>
             <i class="fa fa-bookmark"></i>
@@ -127,7 +131,7 @@
   </div>
 
   <script src="{% static 'js/publication_detail_cr.js' %}">
-    
+
   </script>
 
 </body>

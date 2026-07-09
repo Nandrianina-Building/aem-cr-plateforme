@@ -8,6 +8,10 @@
   <title>Rapports budgétaires AESM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -87,7 +91,7 @@
         </div>
         <div class="stat-icon red"><i class="fa fa-arrow-trend-down"></i></div>
       </div>
-      
+
     </div>
 
     <!-- ── ACTION BUTTONS ── -->
@@ -95,7 +99,7 @@
       <button class="btn-action btn-primary-dark" onclick="window.print()">
         <i class="fa fa-file-pdf"></i> Exporter PDF
       </button>
-      
+
     </div>
 
     <!-- ── TABS ── -->
@@ -250,7 +254,7 @@
   {{ recettes_categories|json_script:"recettes-data" }}
   {{ depenses_categories|json_script:"depenses-data" }}
 
-  
+
  {% include 'includes/footer.html' %}
   <script src="{% static 'js/dashboard_budget.js' %}"></script>
 </body>
