@@ -1,12 +1,15 @@
 {% load static %}
 
 <div id="aesm-loader">
-
-  <div class="ld-ambient-glow"></div>
+  <!-- Lueur d'ambiance immersive en arrière-plan -->
+  <div class="ld-ambient-vortex"></div>
 
   <div class="ld-container">
-    <div class="ld-ring ld-ring-outer"></div>
-    <div class="ld-ring ld-ring-inner"></div>
+    <!-- Orbite de chargement extérieur discontinu -->
+    <div class="ld-orbit"></div>
+    
+    <!-- Forme fluide organique en arrière-plan du logo -->
+    <div class="ld-fluid-blob"></div>
 
     <div class="ld-center">
       <img
@@ -14,29 +17,39 @@
         alt="AESM"
         class="ld-logo"
       />
-      <div class="ld-halo"></div>
     </div>
   </div>
 
+  <!-- Section Texte Premium -->
   <div class="ld-text">
     <span class="ld-title">AESM</span>
-    <div class="ld-dots">
-      <span></span><span></span><span></span>
-    </div>
+    <span class="ld-subtitle">Association</span>
+    <div class="ld-pulse-line"></div>
   </div>
-
 </div>
 
 <style>
-/* ── Variables ── */
+/* ── Nouvelle Palette de Couleurs ── */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap');
+
 :root {
-  --ld-blue:   #1a1fa8;
-  --ld-mid:    #2d35c9;
-  --ld-accent: #6c6fff;
-  --ld-bg:     #0a0b1a;
+  --blue-dark: #0f4c81;
+  --blue-mid: #2563eb;
+  --blue-light: #3b82f6;
+  --accent: #60a5fa;
+
+  --cr-dark: #5b2ea5;
+  --cr-mid: #7c3aed;
+  --cr-light: #8b5cf6;
+  --cr-accent: #a78bfa;
+
+  --purple: #5b2ea5;
+  --purple-light: #8b5cf6;
+  
+  --ld-bg: #05070f; /* Fond ultra-sombre pour faire ressortir les couleurs */
 }
 
-/* ── Overlay ── */
+/* ── Overlay Principal ── */
 #aesm-loader {
   position: fixed;
   inset: 0;
@@ -46,10 +59,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 32px;
+  gap: 40px;
   overflow: hidden;
-
-  /* Transition fluide à la disparition */
   opacity: 1;
   visibility: visible;
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
@@ -62,187 +73,167 @@
   pointer-events: none;
 }
 
-/* ── Ambiance Glow Arrière-plan ── */
-.ld-ambient-glow {
+/* ── Vortex Lumineux d'Arrière-plan ── */
+.ld-ambient-vortex {
   position: absolute;
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(45, 53, 201, 0.15) 0%, transparent 70%);
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, rgba(124, 58, 237, 0.08) 40%, transparent 70%);
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  filter: blur(40px);
+  filter: blur(60px);
   z-index: 0;
+  animation: vortex-pulse 4s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
-/* ── Conteneur Global de l'Animation ── */
+@keyframes vortex-pulse {
+  0% { transform: translate(-50%, -50%) scale(0.9) rotate(0deg); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(1.1) rotate(180deg); opacity: 1; }
+}
+
+/* ── Conteneur de l'animation ── */
 .ld-container {
   position: relative;
-  width: 200px;
-  height: 200px;
+  width: 180px;
+  height: 180px;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1;
 }
 
-/* ── Anneaux Rotatifs Ultra-Fins ── */
-.ld-ring {
+/* ── Orbite Étoilée Externe ── */
+.ld-orbit {
   position: absolute;
+  inset: 0;
   border-radius: 50%;
-  border: 1px solid transparent;
+  border: 2px dashed rgba(96, 165, 250, 0.2);
+  border-top: 2px solid var(--accent);
+  border-bottom: 2px solid var(--cr-accent);
+  animation: spin-orbit 2s linear infinite;
 }
 
-.ld-ring-outer {
-  width: 190px;
-  height: 190px;
-  border-top-color: var(--ld-accent);
-  border-right-color: rgba(108, 111, 255, 0.15);
-  border-bottom-color: rgba(108, 111, 255, 0.02);
-  border-left-color: rgba(108, 111, 255, 0.3);
-  animation: ld-spin-cw 2.2s cubic-bezier(0.4, 0.1, 0.2, 1) infinite;
+@keyframes spin-orbit {
+  to { transform: rotate(360deg); }
 }
 
-.ld-ring-inner {
-  width: 150px;
-  height: 150px;
-  border-top-color: transparent;
-  border-right-color: var(--ld-mid);
-  border-bottom-color: rgba(45, 53, 201, 0.05);
-  border-left-color: var(--ld-accent);
-  opacity: 0.6;
-  animation: ld-spin-ccw 1.6s cubic-bezier(0.4, 0.1, 0.2, 1) infinite;
+/* ── Blob Organique Liquide (Morphing) ── */
+.ld-fluid-blob {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  background: linear-gradient(135deg, var(--blue-mid), var(--cr-mid));
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+  filter: blur(4px);
+  opacity: 0.75;
+  box-shadow: 0 0 30px rgba(37, 99, 235, 0.4), 0 0 30px rgba(124, 58, 237, 0.4);
+  animation: morphing 5s ease-in-out infinite alternate, spin-orbit 8s linear infinite reverse;
 }
 
-@keyframes ld-spin-cw  { to { transform: rotate(360deg);  } }
-@keyframes ld-spin-ccw { to { transform: rotate(-360deg); } }
+@keyframes morphing {
+  0% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+  50% { border-radius: 50% 50% 30% 70% / 50% 60% 40% 60%; }
+  100% { border-radius: 60% 40% 60% 40% / 40% 50% 50% 60%; }
+}
 
-/* ── Centre & Logo ── */
+/* ── Centre & Logo en Lévitation ── */
 .ld-center {
   position: relative;
-  width: 90px;
-  height: 90px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 95px;
+  height: 95px;
+  z-index: 2;
+  animation: levitation 3s ease-in-out infinite;
 }
 
 .ld-logo {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: 24px; /* Rendu légèrement arrondi moderne style "squircle" au lieu du rond parfait */
   object-fit: cover;
-  z-index: 2;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 12px 40px rgba(10, 11, 26, 0.8),
-              0 0 30px rgba(45, 53, 201, 0.3);
-  animation: ld-breathe 3s ease-in-out infinite;
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  background: var(--ld-bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-/* Halo interne discret */
-.ld-halo {
-  position: absolute;
-  inset: -10px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(108, 111, 255, 0.12) 0%, transparent 75%);
-  z-index: 1;
-  animation: ld-pulse 3s ease-in-out infinite;
+@keyframes levitation {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.02); }
 }
 
-@keyframes ld-breathe {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.03); box-shadow: 0 16px 50px rgba(10, 11, 26, 0.9), 0 0 45px rgba(45, 53, 201, 0.45); }
-}
-
-@keyframes ld-pulse {
-  0%, 100% { opacity: 0.4; transform: scale(0.95); }
-  50%      { opacity: 1;   transform: scale(1.08); }
-}
-
-/* ── Texte & Shimmer Premium ── */
+/* ── Typographie et Effet Shimmer Bicolore ── */
 .ld-text {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 6px;
   z-index: 1;
 }
 
 .ld-title {
-  font-family: 'Syne', 'Inter', 'Segoe UI', sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.3em;
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.35em;
   text-transform: uppercase;
-  
-  /* Shimmer Linéaire Ultra-Lisse */
   background: linear-gradient(
     90deg,
-    rgba(255,255,255,0.3) 0%,
-    rgba(255,255,255,0.9) 35%,
-    #6c6fff 50%,
-    rgba(255,255,255,0.9) 65%,
-    rgba(255,255,255,0.3) 100%
+    var(--accent) 0%,
+    #ffffff 25%,
+    var(--cr-accent) 50%,
+    #ffffff 75%,
+    var(--accent) 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: ld-shimmer 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: text-shimmer 3s linear infinite;
 }
 
-@keyframes ld-shimmer {
-  from { background-position: 150% center; }
-  to   { background-position: -50% center; }
+.ld-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  padding-left: 0.5em; /* Compense le centrage avec le letter-spacing */
 }
 
-/* Dots minimalistes */
-.ld-dots {
-  display: flex;
-  gap: 6px;
+@keyframes text-shimmer {
+  to { background-position: -200% center; }
 }
 
-.ld-dots span {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--ld-accent);
-  opacity: 0.3;
-  animation: ld-dots-flow 1.4s ease-in-out infinite;
+/* ── Ligne de pouls technologique sous le texte ── */
+.ld-pulse-line {
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue-light), var(--cr-light), transparent);
+  margin-top: 10px;
+  position: relative;
+  border-radius: 2px;
+  overflow: hidden;
 }
 
-.ld-dots span:nth-child(1) { animation-delay: 0s; }
-.ld-dots span:nth-child(2) { animation-delay: 0.2s; }
-.ld-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-@keyframes ld-dots-flow {
-  0%, 100% { transform: translateY(0); opacity: 0.3; }
-  50%      { transform: translateY(-4px); opacity: 1; background: #fff; }
-}
-
-/* ── Fine ligne de progression inférieure ── */
-#aesm-loader::after {
+.ld-pulse-line::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--ld-accent), transparent);
-  background-size: 200% auto;
-  width: 100%;
-  opacity: 0.8;
-  animation: ld-progress-bar 2s linear infinite;
+  inset: 0;
+  background: #ffffff;
+  transform: translateX(-100%);
+  animation: line-pulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-@keyframes ld-progress-bar {
-  0%   { background-position: 200% center; }
-  100% { background-position: -200% center; }
+@keyframes line-pulse {
+  0% { transform: translateX(-100%); }
+  50%, 100% { transform: translateX(100%); }
 }
 </style>
 
 <script>
-  // Préservation stricte de ta logique JavaScript initiale
+  // Préservation stricte de la logique JavaScript initiale
   window.addEventListener('load', function () {
     const loader = document.getElementById('aesm-loader');
     if (!loader) return;

@@ -28,6 +28,7 @@
         <button class="db-nav-item" id="tab-etudiants"><i class="fa fa-user-graduate"></i> <span>Étudiants</span></button>
         <button class="db-nav-item" id="tab-paiements"><i class="fa fa-money-bill-wave"></i> <span>Paiements</span></button>
         <button class="db-nav-item" id="tab-publications"><i class="fa fa-newspaper"></i> <span>Publications</span></button>
+        <a class="db-nav-item" href="{% url 'scanner_qr' %}"><i class="fa fa-qrcode"></i> <span>Scanner QR</span></a>
         <button class="db-nav-item" id="tab-fichiers"><i class="fa fa-folder-open"></i> <span>Fichiers</span></button>
         <button class="db-nav-item" id="tab-budget"><i class="fa fa-wallet"></i> <span>Budget</span></button>
         <button class="db-nav-item" id="tab-utilisateurs"><i class="fa fa-users-gear"></i> <span>Utilisateurs</span></button>
@@ -276,6 +277,14 @@
               <option value="brouillon">Brouillon</option>
               <option value="publie">Publié</option>
             </select>
+          </div>
+          <div class="db-form-group">
+            <label>Image (optionnelle)</label>
+            <input type="file" class="db-input" id="pub-image" accept="image/*">
+            <small class="db-form-note">L’image est facultative ; elle sera conservée si vous la laissez vide lors de la modification.</small>
+            <div class="db-image-preview" id="pub-image-preview" style="display:none; margin-top:12px;">
+              <img src="" alt="Aperçu de l’image" id="pub-current-image" style="max-width:100%; border-radius:8px;">
+            </div>
           </div>
         </div>
         <div class="db-modal-footer">

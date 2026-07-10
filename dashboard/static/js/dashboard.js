@@ -310,12 +310,23 @@ function openPublicationModal(id = null) {
       document.getElementById('pub-section').value = pub.section;
       document.getElementById('pub-statut').value = pub.statut;
       loadCategoriesForSelect(pub.section, document.getElementById('pub-categorie'), pub.categorie_id);
+      const preview = document.getElementById('pub-image-preview');
+      const currentImage = document.getElementById('pub-current-image');
+      if (pub.image_url) {
+        currentImage.src = pub.image_url;
+        preview.style.display = 'block';
+      } else {
+        currentImage.src = '';
+        preview.style.display = 'none';
+      }
     });
   } else {
     document.getElementById('pub-titre').value = '';
     document.getElementById('pub-contenu').value = '';
     document.getElementById('pub-contenu').placeholder = '';
     document.getElementById('pub-statut').value = 'brouillon';
+    document.getElementById('pub-image-preview').style.display = 'none';
+    document.getElementById('pub-current-image').src = '';
   }
   document.getElementById('pub-modal').classList.add('open');
 }
@@ -333,6 +344,7 @@ document.getElementById('pub-form').addEventListener('submit', function (e) {
   const errorEl = document.getElementById('pub-form-error');
   errorEl.classList.remove('show');
 
+  const imageInput = document.getElementById('pub-image');
   const payload = {
     titre: document.getElementById('pub-titre').value,
     contenu: document.getElementById('pub-contenu').value,
@@ -341,9 +353,26 @@ document.getElementById('pub-form').addEventListener('submit', function (e) {
     categorie_id: document.getElementById('pub-categorie').value || null,
   };
 
-  const request = editingPublicationId
-    ? api(`/gestion/api/publications/${editingPublicationId}/`, { method: 'PATCH', body: JSON.stringify(payload) })
-    : api('/gestion/api/publications/', { method: 'POST', body: JSON.stringify(payload) });
+  const imageFile = imageInput.files[0];
+  let request;
+  if (imageFile) {
+    const formData = new FormData();
+    formData.append('titre', payload.titre);
+    formData.append('contenu', payload.contenu);
+    formData.append('section', payload.section);
+    formData.append('statut', payload.statut);
+    if (payload.categorie_id) {
+      formData.append('categorie_id', payload.categorie_id);
+    }
+    formData.append('image', imageFile);
+    request = editingPublicationId
+      ? api(`/gestion/api/publications/${editingPublicationId}/`, { method: 'PATCH', body: formData })
+      : api('/gestion/api/publications/', { method: 'POST', body: formData });
+  } else {
+    request = editingPublicationId
+      ? api(`/gestion/api/publications/${editingPublicationId}/`, { method: 'PATCH', body: JSON.stringify(payload) })
+      : api('/gestion/api/publications/', { method: 'POST', body: JSON.stringify(payload) });
+  }
 
   request.then(() => {
     closePublicationModal();

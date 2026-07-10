@@ -19,6 +19,13 @@ from cr.models import Category, Publication, FileCategory, Files
 
 from .utils import staff_required, parse_json_body
 
+def parse_request_body(request):
+    """Parse JSON body or multipart form data for publication endpoints."""
+    content_type = request.content_type or ''
+    if content_type.startswith('multipart/form-data'):
+        return request.POST.dict()
+    return parse_json_body(request)
+
 
 @login_required
 def admin_dashboard(request):
@@ -210,7 +217,7 @@ def api_publications(request):
         return JsonResponse({'results': data, 'count': qs.count()})
 
     if request.method == 'POST':
-        payload = parse_json_body(request)
+        payload = parse_request_body(request)
         titre = (payload.get('titre') or '').strip()
         contenu = (payload.get('contenu') or '').strip()
         section = payload.get('section')
@@ -230,6 +237,12 @@ def api_publications(request):
             categorie_id=categorie_id,
             admin=request.user,
         )
+
+        image = request.FILES.get('image')
+        if image:
+            pub.image = image
+            pub.save(update_fields=['image'])
+
         return JsonResponse({'id': pub.id}, status=201)
 
     return JsonResponse({'error': 'Méthode non autorisée.'}, status=405)
@@ -247,10 +260,11 @@ def api_publication_detail(request, pub_id):
             'section': pub.section,
             'statut': pub.statut,
             'categorie_id': pub.categorie_id,
+            'image_url': pub.image.url if pub.image else None,
         })
 
     if request.method == 'PATCH':
-        payload = parse_json_body(request)
+        payload = parse_request_body(request)
         if 'titre' in payload:
             titre = (payload.get('titre') or '').strip()
             if not titre:
@@ -265,6 +279,11 @@ def api_publication_detail(request, pub_id):
             pub.statut = payload['statut']
         if 'categorie_id' in payload:
             pub.categorie_id = payload['categorie_id'] or None
+
+        image = request.FILES.get('image')
+        if image:
+            pub.image = image
+
         pub.save()
         return JsonResponse({'id': pub.id, 'statut': pub.statut})
 
