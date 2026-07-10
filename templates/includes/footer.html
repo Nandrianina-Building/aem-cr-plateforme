@@ -96,8 +96,10 @@
       <span>&copy; 2025 AESM — Tous droits réservés</span>
       <div class="aesm-footer-bottom-links">
         <a href="{% url 'instructions_faq' %}">Aide</a>
+        {% if request.user.is_staff %}
         <span class="aesm-sep">·</span>
-        <a href="{% url 'admin:index' %}">Administration</a>
+        <a href="{% url 'dashboard:home' %}">Administration</a>
+        {% endif %}
       </div>
     </div>
   </div>

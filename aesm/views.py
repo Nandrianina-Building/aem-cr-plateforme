@@ -153,21 +153,29 @@ def dashboardAesmView(request):
 
     if inscription and inscription.statut == "paye":
         context['etat'] = "actif"
-        try:
-            context['quitus'] = inscription.paiement.quitus
-        except Quitus.DoesNotExist:
-            verfification_url = request.build_absolute_uri(
-                reverse('verify_quitus', args=[inscription.paiement.transaction_id])
-            )
+        paiement = getattr(inscription, 'paiement', None)
 
-            qr_file = generate_qr_code(verfification_url)
-            pdf_file = generate_pdf(inscription.paiement.transaction_id, qr_file, etudiant, inscription.paiement)
-            quitus = Quitus.objects.create(
-                paiement=inscription.paiement,
-                qr_code=qr_file,
-                fichier_pdf=pdf_file
-            )
-            context['quitus'] = quitus
+        if paiement is None:
+            # L'inscription a été marquée "payée" (ex. manuellement depuis
+            # le back-office) sans qu'un Paiement associé existe : pas de
+            # quitus à générer dans ce cas, mais on évite le crash 500.
+            context['quitus'] = None
+        else:
+            try:
+                context['quitus'] = paiement.quitus
+            except Quitus.DoesNotExist:
+                verfification_url = request.build_absolute_uri(
+                    reverse('verify_quitus', args=[paiement.transaction_id])
+                )
+
+                qr_file = generate_qr_code(verfification_url)
+                pdf_file = generate_pdf(paiement.transaction_id, qr_file, etudiant, paiement)
+                quitus = Quitus.objects.create(
+                    paiement=paiement,
+                    qr_code=qr_file,
+                    fichier_pdf=pdf_file
+                )
+                context['quitus'] = quitus
     else:
         context['etat'] = "en_attente"
 

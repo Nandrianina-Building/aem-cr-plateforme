@@ -1,0 +1,466 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  {% include 'includes/favicon.html' %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Back-office — AESM &amp; Centre de Réflexion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+
+  <div class="db-layout">
+
+    <!-- ══════════ SIDEBAR ══════════ -->
+    <aside class="db-sidebar">
+      <a class="db-brand" href="{% url 'dashboard:home' %}">
+        <div class="db-brand-icon">AC</div>
+        <span>Back-office</span>
+      </a>
+
+      <nav class="db-nav">
+        <button class="db-nav-item" id="tab-stats"><i class="fa fa-gauge"></i> <span>Vue d'ensemble</span></button>
+        <button class="db-nav-item" id="tab-etudiants"><i class="fa fa-user-graduate"></i> <span>Étudiants</span></button>
+        <button class="db-nav-item" id="tab-paiements"><i class="fa fa-money-bill-wave"></i> <span>Paiements</span></button>
+        <button class="db-nav-item" id="tab-publications"><i class="fa fa-newspaper"></i> <span>Publications</span></button>
+        <button class="db-nav-item" id="tab-fichiers"><i class="fa fa-folder-open"></i> <span>Fichiers</span></button>
+        <button class="db-nav-item" id="tab-budget"><i class="fa fa-wallet"></i> <span>Budget</span></button>
+        <button class="db-nav-item" id="tab-utilisateurs"><i class="fa fa-users-gear"></i> <span>Utilisateurs</span></button>
+      </nav>
+
+      <div class="db-sidebar-footer">
+        <a href="{% url 'dashboardAesm' %}"><i class="fa fa-arrow-left"></i> <span>Retour au site</span></a>
+        <a href="{% url 'account_logout' %}"><i class="fa fa-right-from-bracket"></i> <span>Déconnexion</span></a>
+      </div>
+    </aside>
+
+    <!-- ══════════ CONTENU ══════════ -->
+    <main class="db-content">
+
+      <!-- ── VUE D'ENSEMBLE ─────────────────────────────────── -->
+      <section id="panel-stats" style="display:none;">
+        <div class="db-topbar">
+          <div>
+            <h1 class="db-page-title">Vue d'ensemble</h1>
+            <p class="db-page-subtitle">Chiffres clés de l'association, mis à jour en temps réel.</p>
+          </div>
+        </div>
+        <div class="db-empty">Chargement…</div>
+      </section>
+
+      <!-- ── ÉTUDIANTS ──────────────────────────────────────── -->
+      <section id="panel-etudiants" style="display:none;">
+        <div class="db-topbar">
+          <div>
+            <h1 class="db-page-title">Étudiants &amp; adhésions</h1>
+            <p class="db-page-subtitle">Recherchez un étudiant et ajustez le statut de son adhésion si besoin.</p>
+          </div>
+        </div>
+        <div class="db-panel">
+          <div class="db-panel-header">
+            <h2>Liste des étudiants</h2>
+            <div class="db-toolbar">
+              <input type="search" class="db-input" id="etudiants-search" placeholder="Rechercher (nom, matricule, email)…">
+            </div>
+          </div>
+          <div class="db-panel-body db-table-wrap">
+            <table class="db-table">
+              <thead>
+                <tr><th>Matricule</th><th>Nom</th><th>Email</th><th>Inscrit le</th><th>Statut</th><th>Modifier le statut</th></tr>
+              </thead>
+              <tbody id="etudiants-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── PAIEMENTS ──────────────────────────────────────── -->
+      <section id="panel-paiements" style="display:none;">
+        <div class="db-topbar">
+          <div>
+            <h1 class="db-page-title">Paiements</h1>
+            <p class="db-page-subtitle">Historique des paiements d'adhésion (simulation locale ou TokiPay).</p>
+          </div>
+        </div>
+        <div class="db-panel">
+          <div class="db-panel-header">
+            <h2>Transactions</h2>
+            <div class="db-toolbar">
+              <input type="search" class="db-input" id="paiements-search" placeholder="Rechercher (matricule, transaction)…">
+              <select class="db-select" id="paiements-filter-statut">
+                <option value="">Tous les statuts</option>
+                <option value="succes">Succès</option>
+                <option value="pending">En attente</option>
+                <option value="echec">Échec</option>
+              </select>
+            </div>
+          </div>
+          <div class="db-panel-body db-table-wrap">
+            <table class="db-table">
+              <thead>
+                <tr><th>Étudiant</th><th>Montant</th><th>Statut</th><th>Transaction</th><th>Date</th><th>Quitus</th></tr>
+              </thead>
+              <tbody id="paiements-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── PUBLICATIONS ───────────────────────────────────── -->
+      <section id="panel-publications" style="display:none;">
+        <div class="db-topbar">
+          <div>
+            <h1 class="db-page-title">Publications</h1>
+            <p class="db-page-subtitle">Articles et actualités de l'AESM et du Centre de Réflexion.</p>
+          </div>
+          <div class="db-toolbar">
+            <button class="db-btn db-btn-outline" onclick="openCategoriesModal()"><i class="fa fa-tags"></i> Catégories</button>
+            <button class="db-btn db-btn-primary" onclick="openPublicationModal()"><i class="fa fa-plus"></i> Nouvelle publication</button>
+          </div>
+        </div>
+        <div class="db-panel">
+          <div class="db-panel-header">
+            <h2>Toutes les publications</h2>
+            <div class="db-toolbar">
+              <input type="search" class="db-input" id="publications-search" placeholder="Rechercher un titre…">
+              <select class="db-select" id="publications-filter-section">
+                <option value="">Toutes sections</option>
+                <option value="AESM">AESM</option>
+                <option value="CR">Centre de Réflexion</option>
+              </select>
+            </div>
+          </div>
+          <div class="db-panel-body db-table-wrap">
+            <table class="db-table">
+              <thead>
+                <tr><th>Titre</th><th>Section</th><th>Catégorie</th><th>Statut</th><th>Engagement</th><th>Publié le</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="publications-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── FICHIERS ───────────────────────────────────────── -->
+      <section id="panel-fichiers" style="display:none;">
+        <div class="db-topbar">
+          <div>
+            <h1 class="db-page-title">Fichiers</h1>
+            <p class="db-page-subtitle">Documents mis à disposition des membres ou du public.</p>
+          </div>
+          <div class="db-toolbar">
+            <button class="db-btn db-btn-outline" onclick="openFileCategoriesModal()"><i class="fa fa-tags"></i> Catégories</button>
+            <button class="db-btn db-btn-primary" onclick="openFichierModal()"><i class="fa fa-upload"></i> Envoyer un fichier</button>
+          </div>
+        </div>
+        <div class="db-panel">
+          <div class="db-panel-header">
+            <h2>Tous les fichiers</h2>
+            <div class="db-toolbar">
+              <input type="search" class="db-input" id="fichiers-search" placeholder="Rechercher un fichier…">
+              <select class="db-select" id="fichiers-filter-section">
+                <option value="">Toutes sections</option>
+                <option value="AESM">AESM</option>
+                <option value="CR">Centre de Réflexion</option>
+              </select>
+            </div>
+          </div>
+          <div class="db-panel-body db-table-wrap">
+            <table class="db-table">
+              <thead>
+                <tr><th>Nom</th><th>Section</th><th>Catégorie</th><th>Accès</th><th>Téléchargements</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="fichiers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── BUDGET ─────────────────────────────────────────── -->
+      <section id="panel-budget" style="display:none;">
+        <div class="db-topbar">
+          <div>
+            <h1 class="db-page-title">Budget</h1>
+            <p class="db-page-subtitle">Rapports financiers, recettes et dépenses de l'association.</p>
+          </div>
+          <div class="db-toolbar">
+            <button class="db-btn db-btn-outline" onclick="openBudgetCategoriesModal()"><i class="fa fa-tags"></i> Catégories</button>
+            <button class="db-btn db-btn-primary" onclick="openRapportModal()"><i class="fa fa-plus"></i> Nouveau rapport</button>
+          </div>
+        </div>
+
+        <div class="db-stats-grid" id="rapports-list"></div>
+
+        <div class="db-panel" id="lignes-panel" style="display:none; margin-top:20px;">
+          <div class="db-panel-header">
+            <h2>Lignes du rapport sélectionné</h2>
+            <button class="db-btn db-btn-primary db-btn-sm" onclick="openLigneModal()"><i class="fa fa-plus"></i> Ajouter une ligne</button>
+          </div>
+          <div class="db-panel-body db-table-wrap">
+            <table class="db-table">
+              <thead>
+                <tr><th>Type</th><th>Montant</th><th>Catégorie</th><th>Description</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="lignes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── UTILISATEURS ───────────────────────────────────── -->
+      <section id="panel-utilisateurs" style="display:none;">
+        <div class="db-topbar">
+          <div>
+            <h1 class="db-page-title">Utilisateurs</h1>
+            <p class="db-page-subtitle">Comptes de la plateforme. Activez/désactivez ou promouvez un membre de l'équipe.</p>
+          </div>
+        </div>
+        <div class="db-panel">
+          <div class="db-panel-header">
+            <h2>Tous les comptes</h2>
+            <div class="db-toolbar">
+              <input type="search" class="db-input" id="users-search" placeholder="Rechercher (nom, email)…">
+            </div>
+          </div>
+          <div class="db-panel-body db-table-wrap">
+            <table class="db-table">
+              <thead>
+                <tr><th>Utilisateur</th><th>Email</th><th>Équipe</th><th>Actif</th><th>Inscrit le</th></tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ══════════ MODALE : PUBLICATION ══════════ -->
+  <div class="db-modal-overlay" id="pub-modal">
+    <div class="db-modal">
+      <div class="db-modal-header">
+        <h3 id="pub-modal-title">Nouvelle publication</h3>
+        <button class="db-modal-close" onclick="closePublicationModal()">&times;</button>
+      </div>
+      <form id="pub-form">
+        <div class="db-modal-body">
+          <div class="db-form-error" id="pub-form-error"></div>
+          <div class="db-form-group">
+            <label>Titre</label>
+            <input type="text" class="db-input" id="pub-titre" required>
+          </div>
+          <div class="db-form-group">
+            <label>Contenu</label>
+            <textarea class="db-input" id="pub-contenu" rows="6" required></textarea>
+          </div>
+          <div class="db-form-group">
+            <label>Section</label>
+            <select class="db-select" id="pub-section">
+              <option value="AESM">AESM</option>
+              <option value="CR">Centre de Réflexion</option>
+            </select>
+          </div>
+          <div class="db-form-group">
+            <label>Catégorie</label>
+            <select class="db-select" id="pub-categorie"></select>
+          </div>
+          <div class="db-form-group">
+            <label>Statut</label>
+            <select class="db-select" id="pub-statut">
+              <option value="brouillon">Brouillon</option>
+              <option value="publie">Publié</option>
+            </select>
+          </div>
+        </div>
+        <div class="db-modal-footer">
+          <button type="button" class="db-btn db-btn-outline" onclick="closePublicationModal()">Annuler</button>
+          <button type="submit" class="db-btn db-btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════ MODALE : CATÉGORIES DE PUBLICATION ══════════ -->
+  <div class="db-modal-overlay" id="cat-modal">
+    <div class="db-modal">
+      <div class="db-modal-header">
+        <h3>Catégories de publication</h3>
+        <button class="db-modal-close" onclick="closeCategoriesModal()">&times;</button>
+      </div>
+      <div class="db-modal-body">
+        <form id="cat-form" style="display:flex; gap:8px; margin-bottom:16px;">
+          <input type="text" class="db-input" id="cat-name" placeholder="Nom de la catégorie" required style="flex:1;">
+          <select class="db-select" id="cat-section">
+            <option value="AESM">AESM</option>
+            <option value="CR">CR</option>
+          </select>
+          <button type="submit" class="db-btn db-btn-primary db-btn-sm"><i class="fa fa-plus"></i></button>
+        </form>
+        <div id="cat-modal-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ MODALE : ENVOI DE FICHIER ══════════ -->
+  <div class="db-modal-overlay" id="fichier-modal">
+    <div class="db-modal">
+      <div class="db-modal-header">
+        <h3>Envoyer un fichier</h3>
+        <button class="db-modal-close" onclick="closeFichierModal()">&times;</button>
+      </div>
+      <form id="fichier-form">
+        <div class="db-modal-body">
+          <div class="db-form-error" id="fichier-form-error"></div>
+          <div class="db-form-group">
+            <label>Nom du fichier</label>
+            <input type="text" class="db-input" id="fichier-nom" required>
+          </div>
+          <div class="db-form-group">
+            <label>Fichier</label>
+            <input type="file" class="db-input" id="fichier-input" required>
+          </div>
+          <div class="db-form-group">
+            <label>Section</label>
+            <select class="db-select" id="fichier-section">
+              <option value="AESM">AESM</option>
+              <option value="CR">Centre de Réflexion</option>
+            </select>
+          </div>
+          <div class="db-form-group">
+            <label>Catégorie</label>
+            <select class="db-select" id="fichier-categorie"></select>
+          </div>
+          <div class="db-form-group">
+            <label>Accès</label>
+            <select class="db-select" id="fichier-access">
+              <option value="public">Public</option>
+              <option value="membre">Membres uniquement</option>
+              <option value="admin">Équipe uniquement</option>
+            </select>
+          </div>
+        </div>
+        <div class="db-modal-footer">
+          <button type="button" class="db-btn db-btn-outline" onclick="closeFichierModal()">Annuler</button>
+          <button type="submit" class="db-btn db-btn-primary">Envoyer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════ MODALE : CATÉGORIES DE FICHIERS ══════════ -->
+  <div class="db-modal-overlay" id="filecat-modal">
+    <div class="db-modal">
+      <div class="db-modal-header">
+        <h3>Catégories de fichiers</h3>
+        <button class="db-modal-close" onclick="closeFileCategoriesModal()">&times;</button>
+      </div>
+      <div class="db-modal-body">
+        <form id="filecat-form" style="display:flex; gap:8px; margin-bottom:16px;">
+          <input type="text" class="db-input" id="filecat-name" placeholder="Nom de la catégorie" required style="flex:1;">
+          <select class="db-select" id="filecat-section">
+            <option value="AESM">AESM</option>
+            <option value="CR">CR</option>
+          </select>
+          <button type="submit" class="db-btn db-btn-primary db-btn-sm"><i class="fa fa-plus"></i></button>
+        </form>
+        <div id="filecat-modal-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ MODALE : NOUVEAU RAPPORT BUDGET ══════════ -->
+  <div class="db-modal-overlay" id="rapport-modal">
+    <div class="db-modal">
+      <div class="db-modal-header">
+        <h3>Nouveau rapport budgétaire</h3>
+        <button class="db-modal-close" onclick="closeRapportModal()">&times;</button>
+      </div>
+      <form id="rapport-form">
+        <div class="db-modal-body">
+          <div class="db-form-group">
+            <label>Titre</label>
+            <input type="text" class="db-input" id="rapport-titre" required>
+          </div>
+          <div class="db-form-group">
+            <label>Description</label>
+            <textarea class="db-input" id="rapport-description" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="db-modal-footer">
+          <button type="button" class="db-btn db-btn-outline" onclick="closeRapportModal()">Annuler</button>
+          <button type="submit" class="db-btn db-btn-primary">Créer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════ MODALE : NOUVELLE LIGNE BUDGET ══════════ -->
+  <div class="db-modal-overlay" id="ligne-modal">
+    <div class="db-modal">
+      <div class="db-modal-header">
+        <h3>Nouvelle ligne budgétaire</h3>
+        <button class="db-modal-close" onclick="closeLigneModal()">&times;</button>
+      </div>
+      <form id="ligne-form">
+        <div class="db-modal-body">
+          <div class="db-form-error" id="ligne-form-error"></div>
+          <div class="db-form-group">
+            <label>Type</label>
+            <select class="db-select" id="ligne-type">
+              <option value="recette">Recette</option>
+              <option value="depense">Dépense</option>
+            </select>
+          </div>
+          <div class="db-form-group">
+            <label>Montant (Ar)</label>
+            <input type="number" step="0.01" min="0" class="db-input" id="ligne-montant" required>
+          </div>
+          <div class="db-form-group">
+            <label>Catégorie</label>
+            <select class="db-select" id="ligne-categorie"></select>
+          </div>
+          <div class="db-form-group">
+            <label>Description</label>
+            <textarea class="db-input" id="ligne-description" rows="2"></textarea>
+          </div>
+          <div class="db-form-group">
+            <label>Justificatif (optionnel)</label>
+            <input type="file" class="db-input" id="ligne-justificatif">
+          </div>
+        </div>
+        <div class="db-modal-footer">
+          <button type="button" class="db-btn db-btn-outline" onclick="closeLigneModal()">Annuler</button>
+          <button type="submit" class="db-btn db-btn-primary">Ajouter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════ MODALE : CATÉGORIES BUDGET ══════════ -->
+  <div class="db-modal-overlay" id="budgetcat-modal">
+    <div class="db-modal">
+      <div class="db-modal-header">
+        <h3>Catégories budgétaires</h3>
+        <button class="db-modal-close" onclick="closeBudgetCategoriesModal()">&times;</button>
+      </div>
+      <div class="db-modal-body">
+        <form id="budgetcat-form" style="display:flex; gap:8px; margin-bottom:16px;">
+          <input type="text" class="db-input" id="budgetcat-name" placeholder="Nom de la catégorie" required style="flex:1;">
+          <button type="submit" class="db-btn db-btn-primary db-btn-sm"><i class="fa fa-plus"></i></button>
+        </form>
+        <div id="budgetcat-modal-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="db-toast" id="db-toast"></div>
+
+  <script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+</html>

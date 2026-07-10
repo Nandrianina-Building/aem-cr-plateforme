@@ -41,9 +41,11 @@
         </div>
       </div>
       <div class="navbar-right">
-        <a href="{% url 'admin:index' %}"
+        {% if request.user.is_staff %}
+        <a href="{% url 'dashboard:home' %}"
           ><i class="fa fa-shield-halved"></i> Administrateur</a
         >
+        {% endif %}
         {% if request.user.is_authenticated %}
         <a href="{% url 'account_logout' %}" class="btn-nav">
           <i class="fa fa-right-from-bracket"></i> Déconnexion
@@ -69,9 +71,11 @@
         ><i class="fa fa-book-open"></i> Centre de Réflexion</a
       >
       <div class="mobile-divider"></div>
-      <a href="{% url 'admin:index' %}"
+      {% if request.user.is_staff %}
+      <a href="{% url 'dashboard:home' %}"
         ><i class="fa fa-shield-halved"></i> Administrateur</a
       >
+      {% endif %}
       {% if request.user.is_authenticated %}
       <a href="{% url 'account_logout' %}"
         ><i class="fa fa-right-from-bracket"></i> Déconnexion</a

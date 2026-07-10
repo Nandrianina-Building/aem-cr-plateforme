@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     'cr',
     'help',
     'accueil',
+    'dashboard',
 
     'allauth',
     'allauth.account',

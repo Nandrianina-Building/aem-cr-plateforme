@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  {% include 'includes/favicon.html' %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accès refusé — AESM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <style>
+    body { display:flex; align-items:center; justify-content:center; }
+    .forbidden-box {
+      background:#fff; border-radius:8px; padding:40px; max-width:420px;
+      text-align:center; box-shadow:0 4px 20px rgba(0,0,0,0.3);
+    }
+    .forbidden-box i { font-size:36px; color:#ef4444; margin-bottom:16px; }
+    .forbidden-box h1 { font-size:18px; text-transform:uppercase; margin:0 0 10px; }
+    .forbidden-box p { color:#666; font-size:14px; margin:0 0 20px; }
+  </style>
+</head>
+<body>
+  <div class="forbidden-box">
+    <i class="fa fa-lock"></i>
+    <h1>Accès réservé à l'équipe</h1>
+    <p>Cette page est réservée aux membres du bureau. Si vous pensez qu'il s'agit d'une erreur, contactez un administrateur.</p>
+    <a class="db-btn db-btn-primary" href="{% url 'dashboardAesm' %}">Retour au tableau de bord</a>
+  </div>
+</body>
+</html>
